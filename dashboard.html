@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard - Smart Queue Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white text-sm shadow-sm">
+            <i class="fas fa-users-viewfinder"></i>
+          </div>
+          <span class="font-extrabold text-base text-slate-900 hidden sm:inline">SmartQueue</span>
+        </a>
+        <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md font-bold border border-blue-100">
+          Customer Portal
+        </span>
+      </div>
+
+      <!-- Flow Chart Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+        <button id="nav-tab-book" onclick="showTab('book')"
+                class="px-3 py-2 rounded-lg bg-white shadow-sm text-blue-600 transition flex items-center gap-1.5">
+          <i class="fas fa-ticket-alt"></i>
+          <span class="hidden md:inline">1. Book Token</span>
+        </button>
+        <button id="nav-tab-active" onclick="showTab('active')"
+                class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 relative">
+          <i class="fas fa-hourglass-half"></i>
+          <span class="hidden md:inline">2. My Wait Time</span>
+          <span id="active-dot" class="w-2 h-2 rounded-full bg-blue-600 absolute top-1 right-1 hidden"></span>
+        </button>
+        <button id="nav-tab-live" onclick="showTab('live')"
+                class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fas fa-tower-broadcast"></i>
+          <span class="hidden md:inline">3. Live Queue</span>
+        </button>
+        <button id="nav-tab-history" onclick="showTab('history')"
+                class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i class="fas fa-clock-rotate-left"></i>
+          <span class="hidden md:inline">4. History</span>
+        </button>
+      </nav>
+
+      <div id="nav-user-section" class="flex items-center gap-2">
+        <!-- Injected by app.js -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- Greeting Banner -->
+    <div class="mb-6 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-tight" id="dash-greeting">Welcome!</h1>
+        <p class="text-xs sm:text-sm text-blue-100 mt-1">Book your token digitally, monitor queue progress, and receive auditory alerts when it's your turn.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="display.html" target="_blank" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold transition flex items-center gap-1.5 backdrop-blur-sm">
+          <i class="fas fa-tv"></i> Lobby Display
+        </a>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: BOOK TOKEN (Flow Chart Module 1)                  -->
+    <!-- ======================================================== -->
+    <section id="tab-book" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Booking Form -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+              <i class="fas fa-plus-circle"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-slate-900">Book a Service Token</h2>
+              <p class="text-xs text-slate-500">Select department and choose queue category</p>
+            </div>
+          </div>
+
+          <form id="form-book-token" class="space-y-5">
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
+                Service Department <span class="text-rose-500">*</span>
+              </label>
+              <select id="select-department" required
+                      class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-bold focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                <option value="">-- Choose a Service Department --</option>
+              </select>
+              <div id="dept-desc" class="mt-2.5 p-3 rounded-xl bg-blue-50 text-xs text-blue-800 hidden"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
+                Purpose of Visit / Inquiry Reason
+              </label>
+              <input type="text" id="input-reason" placeholder="e.g. Account opening, Billing query, Statement request"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <!-- Priority Option -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-2">
+                Queue Category
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-blue-400 transition">
+                  <input type="radio" name="priority" value="normal" checked class="text-blue-600">
+                  <div>
+                    <span class="block text-xs font-bold text-slate-800">Regular Queue</span>
+                    <span class="text-[10px] text-slate-500">Standard FIFO sequence</span>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-blue-400 transition">
+                  <input type="radio" name="priority" value="high" class="text-blue-600">
+                  <div>
+                    <span class="block text-xs font-bold text-amber-700 flex items-center gap-1">
+                      <i class="fas fa-star text-amber-500 text-[10px]"></i> Priority Pass
+                    </span>
+                    <span class="text-[10px] text-slate-500">Senior, VIP, or Urgent</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-generate-token"
+                    class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-md shadow-blue-500/25 transition flex items-center justify-center gap-2">
+              <i class="fas fa-ticket"></i>
+              <span>Generate My Token Slip</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Summary & Instructions -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+              <i class="fas fa-circle-info text-blue-600"></i> How It Works
+            </h3>
+            <ol class="space-y-3 text-xs text-slate-600 list-decimal list-inside leading-relaxed">
+              <li><strong>Book Token:</strong> Generate a digital number for your target service.</li>
+              <li><strong>Check Live Wait Time:</strong> Monitor real-time position in the second tab.</li>
+              <li><strong>Audio Alert:</strong> System plays a chime and voice call when your token is called.</li>
+              <li><strong>Proceed to Counter:</strong> Show your ticket to the staff operator.</li>
+            </ol>
+          </div>
+
+          <!-- Active Token Shortcut -->
+          <div id="shortcut-active-card" class="hidden bg-blue-50 border border-blue-200 rounded-3xl p-5 text-blue-900">
+            <span class="text-[10px] uppercase font-black tracking-wider text-blue-600">You Hold An Active Token</span>
+            <div class="flex items-center justify-between mt-1">
+              <div>
+                <p class="text-3xl font-black font-mono" id="shortcut-token-num">--</p>
+                <p class="text-xs text-blue-700 mt-0.5" id="shortcut-token-status">Waiting in line...</p>
+              </div>
+              <button onclick="showTab('active')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md hover:bg-blue-700 transition">
+                Track Live &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: MY TOKENS & WAITING TIME (Flow Chart Module 3)   -->
+    <!-- ======================================================== -->
+    <section id="tab-active" class="space-y-6 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">My Active Tokens & Live Waiting Time</h2>
+          <p class="text-xs text-slate-500">Live queue position, estimated countdown, and desk assignment</p>
+        </div>
+        <button onclick="renderActiveTokens()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5">
+          <i class="fas fa-arrows-rotate"></i> Refresh
+        </button>
+      </div>
+
+      <div id="active-tokens-list" class="space-y-4">
+        <!-- Injected by app.js -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: LIVE QUEUE BOARD (Flow Chart Module 2)            -->
+    <!-- ======================================================== -->
+    <section id="tab-live" class="space-y-6 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Live Service Queue Board</h2>
+          <p class="text-xs text-slate-500">Live status of all service desks and waiting clients</p>
+        </div>
+        <button onclick="renderLiveBoard()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+          <i class="fas fa-arrows-rotate"></i>
+        </button>
+      </div>
+
+      <!-- Counters Grid -->
+      <div id="live-board-counters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Injected -->
+      </div>
+
+      <!-- Upcoming List -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fas fa-users-line text-blue-600"></i> Next in Line Queue
+        </h3>
+        <div id="live-board-upcoming" class="overflow-x-auto">
+          <!-- Injected -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: QUEUE HISTORY & FEEDBACK (Flow Chart Module 4)    -->
+    <!-- ======================================================== -->
+    <section id="tab-history" class="space-y-6 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Queue Visit History</h2>
+          <p class="text-xs text-slate-500">Record of your past tokens, completion timestamps, and service ratings</p>
+        </div>
+        <select id="filter-history-status" onchange="renderHistory()"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none">
+          <option value="">All Visits</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="missed">No-Show</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase">
+            <tr>
+              <th class="p-4">Token #</th>
+              <th class="p-4">Department</th>
+              <th class="p-4">Priority</th>
+              <th class="p-4">Booked Time</th>
+              <th class="p-4">Counter</th>
+              <th class="p-4">Status</th>
+              <th class="p-4">Feedback Rating</th>
+            </tr>
+          </thead>
+          <tbody id="history-rows" class="divide-y divide-slate-100">
+            <!-- Injected -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: DIGITAL TOKEN SLIP (PRINTABLE)                    -->
+  <!-- ======================================================== -->
+  <div id="modal-slip" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm">
+      <div id="printable-ticket" class="ticket-card p-6 border border-slate-200 relative">
+        <div class="ticket-notch-left"></div>
+        <div class="ticket-notch-right"></div>
+
+        <div class="text-center border-b border-slate-100 pb-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center mx-auto mb-2 text-base">
+            <i class="fas fa-users-viewfinder"></i>
+          </div>
+          <h3 class="text-xs font-black uppercase text-slate-900">Central Service Center</h3>
+          <span class="text-[10px] text-slate-400 font-mono" id="slip-time">--</span>
+        </div>
+
+        <div class="text-center py-4">
+          <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Your Token Number</span>
+          <div class="text-5xl font-black text-blue-600 font-mono my-1" id="slip-num">A-101</div>
+          <span id="slip-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-100 text-blue-800">Regular</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Department:</span>
+            <span class="font-bold text-slate-800" id="slip-dept">Accounts</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Customer:</span>
+            <span class="font-bold text-slate-800" id="slip-name">John Doe</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Ahead in Queue:</span>
+            <span class="font-bold text-blue-600" id="slip-ahead">2 persons</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Estimated Wait:</span>
+            <span class="font-bold text-emerald-600" id="slip-wait">~12 mins</span>
+          </div>
+        </div>
+
+        <div class="ticket-perforation"></div>
+
+        <!-- Simulated Barcode -->
+        <div class="text-center">
+          <div class="flex items-center justify-center gap-1 h-7 opacity-80">
+            <span class="w-1 h-full bg-slate-900"></span><span class="w-0.5 h-full bg-slate-900"></span>
+            <span class="w-2 h-full bg-slate-900"></span><span class="w-1.5 h-full bg-slate-900"></span>
+            <span class="w-0.5 h-full bg-slate-900"></span><span class="w-1 h-full bg-slate-900"></span>
+            <span class="w-2 h-full bg-slate-900"></span><span class="w-1.5 h-full bg-slate-900"></span>
+            <span class="w-0.5 h-full bg-slate-900"></span><span class="w-2 h-full bg-slate-900"></span>
+          </div>
+          <p class="text-[9px] font-mono text-slate-400 mt-1">Keep slip until called to desk</p>
+        </div>
+      </div>
+
+      <div class="mt-4 flex gap-2 no-print">
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+          <i class="fas fa-print"></i> Print Slip
+        </button>
+        <button onclick="closeSlipModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold text-xs transition">
+          Close & Track
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: 5-STAR SERVICE FEEDBACK                          -->
+  <!-- ======================================================== -->
+  <div id="modal-feedback" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-200">
+      <div class="text-center mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl mx-auto mb-2">
+          <i class="fas fa-star"></i>
+        </div>
+        <h3 class="text-base font-black text-slate-900">Rate Your Service</h3>
+        <p class="text-xs text-slate-500" id="feedback-token-label">Token: A-101</p>
+      </div>
+
+      <input type="hidden" id="feedback-tok-id">
+
+      <div class="flex items-center justify-center gap-2 text-2xl text-slate-300 my-4 cursor-pointer" id="stars-row">
+        <i class="fas fa-star" onclick="setStarRating(1)"></i>
+        <i class="fas fa-star" onclick="setStarRating(2)"></i>
+        <i class="fas fa-star" onclick="setStarRating(3)"></i>
+        <i class="fas fa-star" onclick="setStarRating(4)"></i>
+        <i class="fas fa-star" onclick="setStarRating(5)"></i>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Your Comments</label>
+        <textarea id="feedback-text" rows="3" placeholder="Tell us how we did..."
+                  class="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"></textarea>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="saveFeedback()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition">
+          Submit Rating
+        </button>
+        <button onclick="document.getElementById('modal-feedback').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-12">
+    Smart Queue Management System &bull; Minor Project
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    let currentRating = 5;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Auth check
+      let user = Auth.getUser();
+      if (!user) {
+        // Default to demo customer for hassle-free VS Code viewing
+        const db = DB.get();
+        user = db.users.find(u => u.role === 'user') || db.users[2];
+        Auth.setUser(user);
+      }
+
+      document.getElementById('dash-greeting').textContent = `Welcome, ${user.full_name}!`;
+
+      // Load Departments
+      const dRes = await AppData.getDepartments();
+      const select = document.getElementById('select-department');
+      select.innerHTML = '<option value="">-- Choose a Service Department --</option>';
+      dRes.departments.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = `${d.name} (${d.code}) - Avg ${d.avg_service_time_mins} mins`;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', () => {
+        const d = dRes.departments.find(item => item.id == select.value);
+        const box = document.getElementById('dept-desc');
+        if (d) {
+          box.classList.remove('hidden');
+          box.innerHTML = `<strong>${d.name}:</strong> ${d.description} (Avg service time: ${d.avg_service_time_mins} mins)`;
+        } else {
+          box.classList.add('hidden');
+        }
+      });
+
+      // Render initial active tokens
+      renderActiveTokens();
+
+      // Polling
+      setInterval(() => {
+        renderActiveTokens();
+      }, 4000);
+    });
+
+    function showTab(tab) {
+      ['book', 'active', 'live', 'history'].forEach(t => {
+        const btn = document.getElementById(`nav-tab-${t}`);
+        const sec = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'px-3 py-2 rounded-lg bg-white shadow-sm text-blue-600 transition flex items-center gap-1.5 font-bold';
+          sec.classList.remove('hidden');
+        } else {
+          btn.className = 'px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-bold';
+          sec.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'active') renderActiveTokens();
+      if (tab === 'live') renderLiveBoard();
+      if (tab === 'history') renderHistory();
+    }
+
+    // Book Token Form Submit
+    document.getElementById('form-book-token').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const deptId = document.getElementById('select-department').value;
+      const reason = document.getElementById('input-reason').value;
+      const priority = document.querySelector('input[name="priority"]:checked')?.value || 'normal';
+
+      if (!deptId) {
+        showToast('Please select a department.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await AppData.bookToken(deptId, reason, priority);
+        if (res.success) {
+          showToast(`Token ${res.token.token_number} generated!`, 'success');
+          playQueueChime();
+          openSlipModal(res.token);
+          renderActiveTokens();
+          document.getElementById('form-book-token').reset();
+          document.getElementById('dept-desc').classList.add('hidden');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    // Render Active Tokens (Wait Time & Position)
+    async function renderActiveTokens() {
+      const res = await AppData.getMyActiveTokens();
+      const list = document.getElementById('active-tokens-list');
+      const dot = document.getElementById('active-dot');
+      const shortcut = document.getElementById('shortcut-active-card');
+
+      if (!res.activeTokens || res.activeTokens.length === 0) {
+        dot.classList.add('hidden');
+        shortcut.classList.add('hidden');
+        if (list) {
+          list.innerHTML = `
+            <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 max-w-md mx-auto">
+              <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fas fa-ticket-alt"></i>
+              </div>
+              <h3 class="text-base font-black text-slate-800">No Active Tokens</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-4">You have not booked any pending tokens.</p>
+              <button onclick="showTab('book')" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md hover:bg-blue-700 transition">
+                Book a Token Now &rarr;
+              </button>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      dot.classList.remove('hidden');
+      shortcut.classList.remove('hidden');
+      const primary = res.activeTokens[0];
+      document.getElementById('shortcut-token-num').textContent = primary.token_number;
+      document.getElementById('shortcut-token-status').textContent = primary.status === 'serving' ? `Now Serving at ${primary.counter_name}!` : `#${primary.currentPosition} in line (~${primary.estimatedWaitMinutes} mins)`;
+
+      if (list) {
+        list.innerHTML = res.activeTokens.map(tok => {
+          const isServing = tok.status === 'serving';
+
+          return `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border ${isServing ? 'border-emerald-400 bg-emerald-50/20 pulse-serving' : 'border-slate-200'} shadow-md">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div class="flex items-center gap-4">
+                  <div class="w-16 h-16 rounded-2xl ${isServing ? 'bg-emerald-600' : 'bg-blue-600'} text-white font-mono font-black text-2xl flex items-center justify-center shadow-lg">
+                    ${tok.token_number}
+                  </div>
+                  <div>
+                    <h3 class="text-base font-extrabold text-slate-900">${tok.department_name}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Reason: ${tok.reason || 'General inquiry'} &bull; Booked at ${formatTime(tok.booked_at)}</p>
+                  </div>
+                </div>
+
+                <div>
+                  ${isServing ? `
+                    <span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black uppercase tracking-wider border border-emerald-300">
+                      Now Serving at ${tok.counter_name || 'Desk'}
+                    </span>
+                  ` : `
+                    <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+                      Waiting in Line
+                    </span>
+                  `}
+                </div>
+              </div>
+
+              <!-- Metrics -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <span class="text-[10px] uppercase font-bold text-slate-400 block">Queue Position</span>
+                  <span class="text-xl font-black text-slate-900 mt-0.5 block">
+                    ${isServing ? 'Serving Now' : `#${tok.currentPosition} in Line`}
+                  </span>
+                  <span class="text-[10px] text-slate-500">${tok.positionAhead} ahead of you</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <span class="text-[10px] uppercase font-bold text-slate-400 block">Estimated Wait Time</span>
+                  <span class="text-xl font-black ${isServing ? 'text-emerald-600' : 'text-blue-600'} mt-0.5 block">
+                    ${isServing ? '0 mins' : `~${tok.estimatedWaitMinutes} mins`}
+                  </span>
+                  <span class="text-[10px] text-slate-500">Live dynamic calculation</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+                  <span class="text-[10px] uppercase font-bold text-slate-400 block">Action</span>
+                  <div class="flex items-center gap-2 mt-2">
+                    <button onclick="openSlipModal(${JSON.stringify(tok).replace(/"/g, '&quot;')})"
+                            class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">
+                      View Slip
+                    </button>
+                    ${!isServing ? `
+                      <button onclick="cancelMyToken(${tok.id})" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50">
+                        Cancel
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Progress bar -->
+              ${!isServing ? `
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                  <div class="flex justify-between text-[11px] text-slate-500 font-bold mb-1.5">
+                    <span>Queue Progress</span>
+                    <span>${tok.positionAhead <= 1 ? 'Next up!' : 'Approaching counter'}</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div class="bg-blue-600 h-2.5 rounded-full transition-all" style="width: ${Math.max(20, 100 - (tok.positionAhead * 20))}%"></div>
+                  </div>
+                </div>
+              ` : `
+                <div class="mt-4 p-3 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center justify-between">
+                  <span>Please proceed to <strong>${tok.counter_name}</strong> immediately!</span>
+                  <button onclick="playQueueChime()" class="underline text-xs">Play Chime</button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function cancelMyToken(id) {
+      if (confirm('Cancel this token?')) {
+        await AppData.cancelToken(id);
+        showToast('Token cancelled.', 'info');
+        renderActiveTokens();
+      }
+    }
+
+    // Render Live Board
+    async function renderLiveBoard() {
+      const data = await AppData.getLiveQueue();
+      const grid = document.getElementById('live-board-counters');
+      if (grid && data.counters) {
+        grid.innerHTML = data.counters.map(c => `
+          <div class="bg-white rounded-3xl p-5 border ${c.token_number ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-slate-200'} shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">C-${c.counter_number}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${c.token_number ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                ${c.token_number ? 'Serving' : 'Idle'}
+              </span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900">${c.counter_name}</h4>
+            <p class="text-xs text-slate-500 mb-3">${c.department_name}</p>
+            <div class="p-3 rounded-2xl ${c.token_number ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50'} text-center">
+              <span class="text-[10px] font-bold uppercase ${c.token_number ? 'text-emerald-700' : 'text-slate-400'} block">Now Serving</span>
+              <span class="text-2xl font-black font-mono ${c.token_number ? 'text-emerald-700' : 'text-slate-300'}">${c.token_number || '--'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const up = document.getElementById('live-board-upcoming');
+      if (up && data.upcomingTokens) {
+        up.innerHTML = `
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-100">
+              <tr>
+                <th class="p-3">Order</th>
+                <th class="p-3">Token #</th>
+                <th class="p-3">Department</th>
+                <th class="p-3">Priority</th>
+                <th class="p-3">Booked At</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${data.upcomingTokens.map((t, idx) => `
+                <tr>
+                  <td class="p-3 font-bold text-slate-400">#${idx + 1}</td>
+                  <td class="p-3 font-mono font-bold text-blue-600">${t.token_number}</td>
+                  <td class="p-3 font-medium text-slate-700">${t.department_name}</td>
+                  <td class="p-3">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${t.priority === 'high' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                      ${t.priority}
+                    </span>
+                  </td>
+                  <td class="p-3 text-slate-500">${formatTime(t.booked_at)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    // Render History
+    async function renderHistory() {
+      const filter = document.getElementById('filter-history-status')?.value || '';
+      const data = await AppData.getHistory(filter);
+      const rows = document.getElementById('history-rows');
+      if (rows && data.history) {
+        if (data.history.length === 0) {
+          rows.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">No visits recorded yet.</td></tr>';
+          return;
+        }
+
+        rows.innerHTML = data.history.map(h => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-4 font-mono font-bold text-slate-900">${h.token_number}</td>
+            <td class="p-4 font-medium text-slate-800">${h.department_name}</td>
+            <td class="p-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${h.priority === 'high' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                ${h.priority}
+              </span>
+            </td>
+            <td class="p-4 text-slate-500">${formatDate(h.booked_at)} ${formatTime(h.booked_at)}</td>
+            <td class="p-4 text-slate-700">${h.counter_name}</td>
+            <td class="p-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${h.status === 'completed' ? 'bg-emerald-100 text-emerald-800' : (h.status === 'cancelled' ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-800')}">
+                ${h.status}
+              </span>
+            </td>
+            <td class="p-4">
+              ${h.status === 'completed' ? (
+                h.rating ? `<span class="text-amber-500 font-bold">${'★'.repeat(h.rating)}</span>` : `
+                  <button onclick="openFeedback(${h.id}, '${h.token_number}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-bold text-xs hover:bg-amber-100">
+                    Rate ⭐
+                  </button>
+                `
+              ) : '—'}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Modal Slip
+    function openSlipModal(tok) {
+      document.getElementById('slip-time').textContent = new Date().toLocaleString();
+      document.getElementById('slip-num').textContent = tok.token_number;
+      document.getElementById('slip-dept').textContent = tok.department_name;
+      document.getElementById('slip-name').textContent = tok.userName || Auth.getUser()?.full_name;
+      document.getElementById('slip-ahead').textContent = `${tok.positionAhead || 0} persons`;
+      document.getElementById('slip-wait').textContent = `~${tok.estimatedWaitMinutes || 10} mins`;
+      document.getElementById('slip-badge').textContent = tok.priority === 'high' ? '★ Priority Pass' : 'Regular';
+      document.getElementById('modal-slip').classList.remove('hidden');
+    }
+
+    function closeSlipModal() {
+      document.getElementById('modal-slip').classList.add('hidden');
+      showTab('active');
+    }
+
+    // Feedback Modal
+    function openFeedback(tokId, tokNum) {
+      document.getElementById('feedback-tok-id').value = tokId;
+      document.getElementById('feedback-token-label').textContent = `Token: ${tokNum}`;
+      document.getElementById('feedback-text').value = '';
+      setStarRating(5);
+      document.getElementById('modal-feedback').classList.remove('hidden');
+    }
+
+    function setStarRating(num) {
+      currentRating = num;
+      const stars = document.querySelectorAll('#stars-row i');
+      stars.forEach((s, idx) => {
+        s.className = idx < num ? 'fas fa-star text-amber-400' : 'fas fa-star text-slate-300';
+      });
+    }
+
+    async function saveFeedback() {
+      const id = document.getElementById('feedback-tok-id').value;
+      const text = document.getElementById('feedback-text').value;
+      await AppData.submitFeedback(id, currentRating, text);
+      showToast('Thank you for your rating!', 'success');
+      document.getElementById('modal-feedback').classList.add('hidden');
+      renderHistory();
+    }
+  </script>
+</body>
+</html>

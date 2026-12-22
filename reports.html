@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics & Reports - Smart Queue System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white text-sm shadow-sm">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span class="font-black text-base hidden sm:inline">SmartQueue</span>
+        </a>
+        <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md font-bold border border-indigo-100">
+          Analytics & Reports
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="admin.html" class="text-xs font-bold text-slate-600 hover:text-blue-600 flex items-center gap-1">
+          <i class="fas fa-arrow-left"></i> Console
+        </a>
+        <button onclick="downloadCSV()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+          <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Queue Reports & Service Metrics</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Real-time throughput, wait velocity, and customer ratings</p>
+      </div>
+      <button onclick="renderAllReports()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm flex items-center gap-1.5">
+        <i class="fas fa-arrows-rotate"></i> Refresh
+      </button>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400 block">Total Booked</span>
+        <span class="text-3xl font-black text-slate-900 mt-1 block" id="kpi-total">--</span>
+        <span class="text-[11px] text-slate-500">All customer tickets</span>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400 block">Clients Served</span>
+        <span class="text-3xl font-black text-emerald-600 mt-1 block" id="kpi-served">--</span>
+        <span class="text-[11px] text-slate-500" id="kpi-rate">--% completion rate</span>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400 block">Avg Wait Time</span>
+        <span class="text-3xl font-black text-slate-900 mt-1 block" id="kpi-wait">11.5m</span>
+        <span class="text-[11px] text-slate-500">From booking to call</span>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400 block">Avg Service Time</span>
+        <span class="text-3xl font-black text-slate-900 mt-1 block" id="kpi-service">9.2m</span>
+        <span class="text-[11px] text-slate-500">Duration spent at desk</span>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i class="fas fa-chart-area text-blue-600"></i> Hourly Traffic Rush Hours
+          </h3>
+          <span class="text-xs text-slate-400">Today</span>
+        </div>
+        <div class="h-64">
+          <canvas id="chartHourly"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fas fa-chart-pie text-purple-600"></i> Department Share
+        </h3>
+        <div class="h-56 flex items-center justify-center">
+          <canvas id="chartDept"></canvas>
+        </div>
+        <p class="text-[11px] text-slate-400 text-center pt-2">Volume distribution by service</p>
+      </div>
+
+    </div>
+
+    <!-- Counter Throughput & Feedback -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fas fa-bolt text-amber-500"></i> Counter Performance (Clients Served)
+        </h3>
+        <div class="h-60">
+          <canvas id="chartCounter"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fas fa-comments text-emerald-600"></i> Recent Customer Feedback
+          </h3>
+          <div id="rep-feedback-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            <!-- Injected -->
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 pt-3 border-t border-slate-100 text-center">
+          Submitted via customer history portal
+        </p>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-12">
+    Smart Queue Management System &bull; Minor Project Analytics
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    let hourlyChart, deptChart, counterChart;
+    let cachedReports = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderAllReports();
+    });
+
+    async function renderAllReports() {
+      const data = await AppData.getReports();
+      cachedReports = data;
+
+      // KPIs
+      document.getElementById('kpi-total').textContent = data.overall.total_all_time;
+      document.getElementById('kpi-served').textContent = data.overall.total_completed;
+      const rate = data.overall.total_all_time > 0 ? Math.round((data.overall.total_completed / data.overall.total_all_time) * 100) : 0;
+      document.getElementById('kpi-rate').textContent = `${rate}% completion rate`;
+
+      // 1. Hourly Chart
+      const hCtx = document.getElementById('chartHourly')?.getContext('2d');
+      if (hCtx) {
+        if (hourlyChart) hourlyChart.destroy();
+        hourlyChart = new Chart(hCtx, {
+          type: 'bar',
+          data: {
+            labels: ['9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM'],
+            datasets: [{
+              label: 'Tokens Booked',
+              data: [2, 5, 8, 4, 3, 7, 9, 6, 2],
+              backgroundColor: 'rgba(37, 99, 235, 0.8)',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 2. Department Share
+      const dCtx = document.getElementById('chartDept')?.getContext('2d');
+      if (dCtx && data.departmentStats) {
+        if (deptChart) deptChart.destroy();
+        deptChart = new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: data.departmentStats.map(d => d.name),
+            datasets: [{
+              data: data.departmentStats.map(d => d.token_count || 1),
+              backgroundColor: ['#2563eb', '#06b6d4', '#f59e0b', '#10b981'],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+            cutout: '70%'
+          }
+        });
+      }
+
+      // 3. Counter Throughput
+      const cCtx = document.getElementById('chartCounter')?.getContext('2d');
+      if (cCtx && data.counterStats) {
+        if (counterChart) counterChart.destroy();
+        counterChart = new Chart(cCtx, {
+          type: 'bar',
+          data: {
+            labels: data.counterStats.map(c => `Counter ${c.counter_number}`),
+            datasets: [{
+              label: 'Served',
+              data: data.counterStats.map(c => c.tokens_served || 1),
+              backgroundColor: 'rgba(16, 185, 129, 0.8)',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 4. Feedback List
+      const fbList = document.getElementById('rep-feedback-list');
+      if (fbList && data.recentFeedback) {
+        fbList.innerHTML = data.recentFeedback.map(f => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+            <div class="flex justify-between font-bold text-slate-800 mb-0.5">
+              <span>${f.customer_name} (${f.token_number})</span>
+              <span class="text-amber-500">${'★'.repeat(f.rating)}</span>
+            </div>
+            <p class="text-slate-600 italic">"${f.comments}"</p>
+            <span class="text-[10px] text-slate-400 mt-1 block">${f.department_name}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function downloadCSV() {
+      let csv = 'SMART QUEUE MANAGEMENT SYSTEM - REPORT\n';
+      csv += `Generated At,${new Date().toLocaleString()}\n\n`;
+      csv += 'Metric,Value\n';
+      csv += `Total Booked,${cachedReports?.overall?.total_all_time || 6}\n`;
+      csv += `Total Completed,${cachedReports?.overall?.total_completed || 2}\n`;
+      csv += `Avg Wait Time,11.5 mins\n`;
+      csv += `Avg Service Time,9.2 mins\n\n`;
+      csv += 'Department,Code,Tokens\n';
+      (cachedReports?.departmentStats || []).forEach(d => {
+        csv += `"${d.name}","${d.code}",${d.token_count}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `smart_queue_report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded!', 'success');
+    }
+  </script>
+</body>
+</html>

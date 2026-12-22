@@ -1,0 +1,106 @@
+/* ==========================================================
+   SMART QUEUE MANAGEMENT SYSTEM - STYLESHEET
+   All custom styles in one single file for easy access in VS Code
+   ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --bg-dark: #090d16;
+  --panel-dark: #0f172a;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Glassmorphism Effect */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.glass-dark {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(51, 65, 85, 0.7);
+}
+
+/* Printable Physical Ticket Slip */
+.ticket-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.ticket-notch-left, .ticket-notch-right {
+  position: absolute;
+  top: 55%;
+  width: 24px;
+  height: 24px;
+  background-color: #f1f5f9;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.ticket-notch-left { left: -12px; }
+.ticket-notch-right { right: -12px; }
+
+.ticket-perforation {
+  border-top: 2px dashed #cbd5e1;
+  margin: 1.5rem 0;
+}
+
+/* Pulse animation for serving state */
+@keyframes ringPulse {
+  0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.pulse-serving {
+  animation: ringPulse 2.2s infinite ease-in-out;
+}
+
+/* Flash animation on new token call */
+@keyframes callFlash {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: rgba(254, 240, 138, 0.4); }
+}
+
+.flash-active {
+  animation: callFlash 0.8s ease-in-out 3;
+}
+
+/* Print specific styles for token slip */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-ticket, #printable-ticket * {
+    visibility: visible;
+  }
+  #printable-ticket {
+    position: absolute;
+    left: 50%;
+    top: 40px;
+    transform: translateX(-50%);
+    width: 360px;
+    border: 2px solid #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

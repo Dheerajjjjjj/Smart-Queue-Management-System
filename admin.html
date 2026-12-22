@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin & Staff Console - Smart Queue Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white text-sm shadow-sm">
+            <i class="fas fa-shield-halved"></i>
+          </div>
+          <span class="font-black text-base hidden sm:inline">SmartQueue</span>
+        </a>
+        <span class="text-xs bg-purple-950 text-purple-300 border border-purple-800 px-2.5 py-0.5 rounded-full font-bold uppercase">
+          Admin & Staff Console
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="display.html" target="_blank"
+           class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+          <i class="fas fa-tv text-amber-400"></i> TV Display
+        </a>
+        <a href="reports.html"
+           class="text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <i class="fas fa-chart-pie"></i> Reports
+        </a>
+        <div id="nav-user-section" class="flex items-center gap-2">
+          <!-- Injected -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- KPI Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Booked</span>
+        <span class="text-2xl font-black text-slate-900 mt-1 block" id="adm-total">--</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-[10px] uppercase font-bold text-amber-600 block">Waiting in Line</span>
+        <span class="text-2xl font-black text-amber-600 mt-1 block" id="adm-waiting">--</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-[10px] uppercase font-bold text-blue-600 block">Currently Serving</span>
+        <span class="text-2xl font-black text-blue-600 mt-1 block" id="adm-serving">--</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-[10px] uppercase font-bold text-emerald-600 block">Completed Today</span>
+        <span class="text-2xl font-black text-emerald-600 mt-1 block" id="adm-completed">--</span>
+      </div>
+    </div>
+
+    <!-- Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT: OPERATOR DESK CONSOLE (7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Counter Selection -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+              Select Your Desk Counter
+            </label>
+            <div class="flex items-center gap-2">
+              <select id="counter-select" onchange="onSelectCounter()"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-500">
+                <!-- Injected -->
+              </select>
+              <span id="counter-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                Open
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleCounterStatus()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
+              <i class="fas fa-power-off mr-1"></i> Toggle Open/Close
+            </button>
+            <button onclick="refreshAdminData()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
+              <i class="fas fa-arrows-rotate"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Serving Card (Hero Operator Station) -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md">
+          
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Current Serving Token</span>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+              <span class="text-xs font-mono font-bold text-slate-600" id="timer-label">00:00 elapsed</span>
+            </div>
+          </div>
+
+          <!-- Token Number Big Display -->
+          <div class="py-6 text-center">
+            <div class="text-6xl font-black font-mono tracking-tight my-2 text-slate-300" id="op-token-num">--</div>
+            <p class="text-xs font-medium text-slate-400" id="op-token-meta">No customer is currently being served at this counter.</p>
+          </div>
+
+          <!-- Action Buttons Control Group (FLOW CHART CORE) -->
+          <div class="space-y-3">
+            <!-- Big Call Next Button -->
+            <button id="btn-op-call-next" onclick="callNextToken()"
+                    class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-3">
+              <i class="fas fa-forward-step text-lg"></i>
+              <span>CALL NEXT TOKEN</span>
+            </button>
+
+            <!-- Operational Sub-Actions -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="recallCurrentToken()"
+                      class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-bell"></i> Recall Chime
+              </button>
+
+              <button onclick="completeCurrentToken()"
+                      class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-circle-check"></i> Complete
+              </button>
+
+              <button onclick="missedCurrentToken()"
+                      class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-user-xmark"></i> No-Show
+              </button>
+
+              <button onclick="openTransferModal()"
+                      class="py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-right-left"></i> Transfer
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT: LIVE QUEUE LINE & COUNTERS (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Waiting Queue List -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fas fa-users-line text-blue-600"></i> Waiting Queue
+            </h3>
+            <span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-bold font-mono" id="op-waiting-count">
+              0 tokens
+            </span>
+          </div>
+
+          <div id="op-waiting-list" class="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+            <!-- Injected -->
+          </div>
+        </div>
+
+        <!-- All Counters Overview -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fas fa-border-all text-slate-600"></i> All Counters
+          </h3>
+          <div id="op-counters-list" class="space-y-2">
+            <!-- Injected -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL: TRANSFER TOKEN -->
+  <div id="modal-transfer" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-base font-black text-slate-900 mb-1">Transfer Token</h3>
+      <p class="text-xs text-slate-500 mb-4" id="transfer-label">Transfer to another department</p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Department</label>
+          <select id="transfer-dept" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+            <!-- Injected -->
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Reason / Note</label>
+          <input type="text" id="transfer-note" placeholder="e.g. Needs specialized cash counter assistance"
+                 class="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-5">
+        <button onclick="confirmTransfer()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition">
+          Confirm Transfer
+        </button>
+        <button onclick="document.getElementById('modal-transfer').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-12">
+    Smart Queue Management System &bull; Minor Project Admin Console
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    let activeCounterId = 1;
+    let activeServingTok = null;
+    let timerInterval = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Auto staff check
+      let user = Auth.getUser();
+      if (!user || (user.role !== 'staff' && user.role !== 'admin')) {
+        const db = DB.get();
+        user = db.users.find(u => u.role === 'staff') || db.users[1];
+        Auth.setUser(user);
+      }
+
+      await refreshAdminData();
+      setInterval(refreshAdminData, 4000);
+    });
+
+    async function refreshAdminData() {
+      const db = DB.get();
+
+      // KPIs
+      document.getElementById('adm-total').textContent = db.tokens.length;
+      document.getElementById('adm-waiting').textContent = db.tokens.filter(t => t.status === 'waiting').length;
+      document.getElementById('adm-serving').textContent = db.tokens.filter(t => t.status === 'serving').length;
+      document.getElementById('adm-completed').textContent = db.tokens.filter(t => t.status === 'completed').length;
+
+      // Populate Counter dropdown if needed
+      const select = document.getElementById('counter-select');
+      if (select.children.length === 0) {
+        select.innerHTML = db.counters.map(c => `
+          <option value="${c.id}">Counter ${c.counter_number} (${c.name})</option>
+        `).join('');
+        activeCounterId = db.counters[0]?.id || 1;
+      }
+
+      updateDeskView();
+
+      // Waiting Queue List
+      const waitingTokens = db.tokens
+        .filter(t => t.status === 'waiting')
+        .sort((a, b) => (a.priority === 'high' ? -1 : 1) || new Date(a.booked_at) - new Date(b.booked_at));
+
+      document.getElementById('op-waiting-count').textContent = `${waitingTokens.length} tokens`;
+      const queueList = document.getElementById('op-waiting-list');
+      if (queueList) {
+        if (waitingTokens.length === 0) {
+          queueList.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No clients waiting.</p>';
+        } else {
+          queueList.innerHTML = waitingTokens.map((t, idx) => {
+            const dept = db.departments.find(d => d.id == t.department_id) || {};
+            const cust = db.users.find(u => u.id == t.user_id) || {};
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-slate-400">#${idx + 1}</span>
+                  <span class="font-mono font-black text-blue-600">${t.token_number}</span>
+                  <div>
+                    <span class="font-bold text-slate-800 block leading-tight">${cust.full_name || 'Customer'}</span>
+                    <span class="text-[10px] text-slate-500">${dept.name}</span>
+                  </div>
+                </div>
+                <div class="text-right flex flex-col items-end gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${t.priority === 'high' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'}">
+                    ${t.priority === 'high' ? 'HIGH PRIORITY' : 'NORMAL'}
+                  </span>
+                  <span class="text-[10px] text-slate-400">${formatTime(t.booked_at)}</span>
+                  <button onclick="changeTokenPriority(${t.id}, '${t.priority === 'high' ? 'normal' : 'high'}')"
+                          class="px-2.5 py-1 rounded-lg ${t.priority === 'high' ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'} border text-[10px] font-bold transition">
+                    ${t.priority === 'high' ? 'Make Normal' : 'Emergency: High Priority'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Counters Overview List
+      const countersList = document.getElementById('op-counters-list');
+      if (countersList) {
+        countersList.innerHTML = db.counters.map(c => {
+          const serving = db.tokens.find(t => t.counter_id == c.id && t.status === 'serving');
+          return `
+            <div class="p-2.5 rounded-xl border ${c.id == activeCounterId ? 'border-blue-400 bg-blue-50/20' : 'border-slate-200 bg-slate-50'} flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800">C${c.counter_number}: ${c.name}</span>
+              <div class="flex items-center gap-2">
+                ${serving ? `<span class="font-mono font-bold text-emerald-600">${serving.token_number}</span>` : '<span class="text-slate-400">Idle</span>'}
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${c.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                  ${c.status}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function onSelectCounter() {
+      activeCounterId = document.getElementById('counter-select').value;
+      updateDeskView();
+    }
+
+    function updateDeskView() {
+      const db = DB.get();
+      const counter = db.counters.find(c => c.id == activeCounterId);
+      if (!counter) return;
+
+      const badge = document.getElementById('counter-badge');
+      badge.textContent = counter.status === 'open' ? 'Open' : 'Closed';
+      badge.className = counter.status === 'open' ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600';
+
+      const serving = db.tokens.find(t => t.counter_id == counter.id && t.status === 'serving');
+      const numEl = document.getElementById('op-token-num');
+      const metaEl = document.getElementById('op-token-meta');
+
+      if (serving) {
+        activeServingTok = serving;
+        numEl.textContent = serving.token_number;
+        numEl.className = 'text-6xl font-black font-mono tracking-tight my-2 text-emerald-600';
+        const cust = db.users.find(u => u.id == serving.user_id) || {};
+        metaEl.textContent = `Serving ${cust.full_name || 'Customer'} (${serving.reason || 'General inquiry'})`;
+        startTimer(serving.called_at);
+      } else {
+        activeServingTok = null;
+        numEl.textContent = '--';
+        numEl.className = 'text-6xl font-black font-mono tracking-tight my-2 text-slate-300';
+        metaEl.textContent = `No customer currently at ${counter.name}.`;
+        document.getElementById('timer-label').textContent = '00:00 elapsed';
+        if (timerInterval) clearInterval(timerInterval);
+      }
+    }
+
+    function startTimer(calledAt) {
+      if (timerInterval) clearInterval(timerInterval);
+      const start = calledAt ? new Date(calledAt).getTime() : Date.now();
+
+      function tick() {
+        const sec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('timer-label').textContent = `${m}:${s} elapsed`;
+      }
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    // Call Next Token
+    async function callNextToken() {
+      const res = await AppData.adminCallNext(activeCounterId);
+      if (res.token) {
+        showToast(res.message, 'success');
+        announceTokenCall(res.token.token_number, res.token.counter_name);
+      } else {
+        showToast(res.message || 'Queue is currently empty!', 'info');
+      }
+      await refreshAdminData();
+    }
+
+    // Recall
+    function recallCurrentToken() {
+      if (!activeServingTok) return;
+      const db = DB.get();
+      const counter = db.counters.find(c => c.id == activeCounterId);
+      showToast(`Recalling Token ${activeServingTok.token_number}...`, 'info');
+      announceTokenCall(activeServingTok.token_number, counter ? counter.name : 'Counter');
+    }
+
+    // Complete
+    async function completeCurrentToken() {
+      if (!activeServingTok) return;
+      await AppData.adminComplete(activeServingTok.id);
+      showToast(`Token ${activeServingTok.token_number} completed.`, 'success');
+      await refreshAdminData();
+    }
+
+    // Missed
+    async function missedCurrentToken() {
+      if (!activeServingTok) return;
+      if (confirm(`Mark Token ${activeServingTok.token_number} as No-Show?`)) {
+        await AppData.adminMarkMissed(activeServingTok.id);
+        showToast(`Token marked as No-Show.`, 'info');
+        await refreshAdminData();
+      }
+    }
+
+    // Transfer
+    function openTransferModal() {
+      if (!activeServingTok) return;
+      const db = DB.get();
+      document.getElementById('transfer-label').textContent = `Transfer Token ${activeServingTok.token_number}`;
+      const sel = document.getElementById('transfer-dept');
+      sel.innerHTML = db.departments.map(d => `<option value="${d.id}">${d.name} (${d.code})</option>`).join('');
+      document.getElementById('transfer-note').value = '';
+      document.getElementById('modal-transfer').classList.remove('hidden');
+    }
+
+    async function confirmTransfer() {
+      if (!activeServingTok) return;
+      const deptId = document.getElementById('transfer-dept').value;
+      const note = document.getElementById('transfer-note').value;
+      await AppData.adminTransfer(activeServingTok.id, deptId, note);
+      showToast('Token transferred successfully.', 'success');
+      document.getElementById('modal-transfer').classList.add('hidden');
+      await refreshAdminData();
+    }
+
+    // Receptionist/Admin: Change priority for a waiting token
+    async function changeTokenPriority(tokenId, newPriority) {
+      const db = DB.get();
+      const token = db.tokens.find(t => t.id == tokenId);
+      if (!token) {
+        showToast('Token not found.', 'error');
+        return;
+      }
+      if (token.status !== 'waiting') {
+        showToast('Only waiting tokens can be changed.', 'warning');
+        return;
+      }
+
+      const label = newPriority === 'high' ? 'High Priority' : 'Normal Priority';
+      if (!confirm(`Change ${token.token_number} to ${label}?`)) return;
+
+      try {
+        const res = await AppData.adminSetPriority(tokenId, newPriority);
+        showToast(res.message || `Token changed to ${label}.`, 'success');
+        await refreshAdminData();
+      } catch (err) {
+        showToast(err.message || 'Unable to change priority.', 'error');
+      }
+    }
+
+    // Toggle Counter
+    async function toggleCounterStatus() {
+      await AppData.adminToggleCounter(activeCounterId);
+      await refreshAdminData();
+    }
+  </script>
+</body>
+</html>
